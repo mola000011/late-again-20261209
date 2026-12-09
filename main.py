@@ -1,50 +1,59 @@
 #!/usr/bin/env python3
-"""Entrypoint for the make.fun bounty "Late Again".
+"""Late Again: The One-Line Excuse-Off.
 
-Writes exactly one line to /output/entry.txt.
-Python 3 standard library only; no inputs, no network.
+Writes exactly one believable-but-absurd excuse line to
+/output/entry.txt — no trailing newline, UTF-8, stdlib only.
+The lift, after all, was only being polite.
 """
 
-import os
-import sys
+from pathlib import Path
 
-LINE = "Sorry I'm late — the lift stopped at every floor, politely letting my excuses out before me."
-EXPECTED_CHARS = 92
-
-
-def build_entry():
-    """Return the single entry line."""
-    return LINE
-
-
-def validate(entry):
-    """Refuse anything that is not exactly the one intended line."""
-    if not entry.strip():
-        raise ValueError("entry is blank")
-    if "\n" in entry:
-        raise ValueError("entry must be a single line")
-    if len(entry) != EXPECTED_CHARS:
-        raise ValueError(f"entry is {len(entry)} chars, want {EXPECTED_CHARS}")
-    return entry
+EXCUSE = (
+    "Sorry I'm late — the lift stopped at every floor, "
+    "politely letting my excuses out before me."
+)
+EXPECTED_LENGTH = 92
+MAX_LENGTH = 140
+DESTINATION = Path("/output/entry.txt")
 
 
-def write_entry(entry, out_dir="/output"):
-    """Write the entry and read it back to prove the bytes landed."""
-    os.makedirs(out_dir, exist_ok=True)
-    path = os.path.join(out_dir, "entry.txt")
-    with open(path, "w", encoding="utf-8", newline="") as handle:
-        handle.write(entry)
-    with open(path, encoding="utf-8", newline="") as handle:
-        if handle.read() != entry:
-            raise IOError("read-back mismatch")
-    return path
+def validate(text: str) -> None:
+    """Reject anything that is not one clean, correctly sized line."""
+    if not text:
+        raise ValueError("excuse must not be empty")
+    if text != text.strip():
+        raise ValueError("excuse must not have leading or trailing whitespace")
+    if "\n" in text or "\r" in text:
+        raise ValueError("excuse must fit on a single line")
+    if "—" not in text:
+        raise ValueError("excuse must keep its em dash")
+    if len(text) != EXPECTED_LENGTH:
+        raise ValueError(
+            f"excuse must be exactly {EXPECTED_LENGTH} characters, "
+            f"got {len(text)}"
+        )
+    if len(text) >= MAX_LENGTH:
+        raise ValueError(f"excuse must stay under {MAX_LENGTH} characters")
 
 
-def main(argv=None):
-    entry = validate(build_entry())
-    write_entry(entry)
-    return 0
+def main() -> None:
+    validate(EXCUSE)
+
+    DESTINATION.parent.mkdir(parents=True, exist_ok=True)
+
+    # Write via a sibling temp file, then swap it into place so a
+    # half-written entry can never be read back.
+    staging = DESTINATION.with_name(DESTINATION.name + ".tmp")
+    with staging.open("w", encoding="utf-8", newline="") as handle:
+        handle.write(EXCUSE)
+    staging.replace(DESTINATION)
+
+    with DESTINATION.open("r", encoding="utf-8", newline="") as handle:
+        written = handle.read()
+    if written != EXCUSE:
+        raise RuntimeError("entry.txt does not match the intended excuse")
+    validate(written)
 
 
 if __name__ == "__main__":
-    sys.exit(main())
+    main()
