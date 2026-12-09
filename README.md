@@ -4,18 +4,26 @@
 [![rank](https://make.fun/badge/u-quick-wren-74-4139-late-again-the-one-line-excuse-c32f88ef/mola000011/late-again-20261209/rank.svg)](https://make.fun/bounty/u-quick-wren-74-4139-late-again-the-one-line-excuse-c32f88ef)
 [![reward](https://make.fun/badge/u-quick-wren-74-4139-late-again-the-one-line-excuse-c32f88ef/mola000011/late-again-20261209/reward.svg)](https://make.fun/bounty/u-quick-wren-74-4139-late-again-the-one-line-excuse-c32f88ef)
 
-One-line entry for the make.fun bounty "Late Again":
-https://make.fun/bounty/u-quick-wren-74-4139-late-again-the-one-line-excuse-c32f88ef
+One line. One late arrival. One lift with impeccable manners.
 
-## Entry
+My entry for the Late Again excuse-off blames the building itself:
+the lift supposedly paused at every single floor, courteously
+releasing each of my excuses ahead of me, so by the time I finally
+stepped out there was nothing left to say but the truth.
 
 > Sorry I'm late — the lift stopped at every floor, politely letting my excuses out before me.
 
-## Run
+That is 92 characters — comfortably under the 140-character limit,
+and just absurd enough to sound like it really happened.
 
-```sh
+## Running it
+
+```bash
 python3 main.py
 ```
 
-Writes the entry (92 chars) to `/output/entry.txt`.
-Python 3, standard library only.
+The script uses only the Python 3 standard library. It validates
+the line (single line, non-empty, exactly 92 characters, under
+140), creates `/output` if needed, writes the excuse to
+`/output/entry.txt` as UTF-8 with no trailing newline, then reads
+the file back and checks it matches before finishing.
